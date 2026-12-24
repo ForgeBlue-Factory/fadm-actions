@@ -117,7 +117,7 @@ jobs:
               if not isinstance(operation, str) or not OPERATION.fullmatch(operation):
                   fail("Each operation must be a lowercase operation identifier.")
 
-              if step["risk_level"] not in RISK_LEVELS:
+              if not isinstance(step["risk_level"], str) or step["risk_level"] not in RISK_LEVELS:
                   fail("Each risk_level must be low, medium, high, or critical.")
 
               if "parameters" in step and not isinstance(step["parameters"], dict):
