@@ -73,7 +73,7 @@ jobs:
                   object_pairs_hook=reject_duplicate_keys,
                   parse_constant=reject_non_json_constant,
               )
-          except (json.JSONDecodeError, ValueError):
+          except (json.JSONDecodeError, ValueError, RecursionError):
               fail("plan_json must be valid JSON without duplicate keys or non-standard constants.")
 
           if not isinstance(plan, dict):
@@ -125,13 +125,16 @@ jobs:
 
           # Deterministic for this pinned workflow implementation. This is not an
           # RFC 8785 signature format and must not be used as authorization.
-          normalized = json.dumps(
-              plan,
-              sort_keys=True,
-              separators=(",", ":"),
-              ensure_ascii=False,
-              allow_nan=False,
-          ).encode("utf-8")
+          try:
+              normalized = json.dumps(
+                  plan,
+                  sort_keys=True,
+                  separators=(",", ":"),
+                  ensure_ascii=False,
+                  allow_nan=False,
+              ).encode("utf-8")
+          except (TypeError, ValueError, RecursionError, UnicodeEncodeError):
+              fail("The plan cannot be represented in the v1 normalized JSON format.")
           digest = hashlib.sha256(normalized).hexdigest()
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
