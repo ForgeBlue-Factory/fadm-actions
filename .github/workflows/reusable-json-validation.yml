@@ -35,11 +35,10 @@ jobs:
           python3 - <<'PY'
           import json
           import os
-          import sys
 
           def fail(message: str) -> None:
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-                  output.write("validation_status=failed\\n")
+                  output.write("validation_status=failed\n")
               print(f"::error::{message}")
               raise SystemExit(1)
 
@@ -70,7 +69,7 @@ jobs:
               fail("Missing required top-level key(s): " + ", ".join(missing))
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write("validation_status=passed\\n")
+              output.write("validation_status=passed\n")
 
           print("JSON object validation passed.")
           PY
