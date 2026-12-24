@@ -1,0 +1,76 @@
+name: Reusable JSON object validation
+
+on:
+  workflow_call:
+    inputs:
+      payload_json:
+        description: JSON text that must decode to a top-level object.
+        required: true
+        type: string
+      required_keys_json:
+        description: JSON array of required top-level key names. Defaults to an empty array.
+        required: false
+        default: '[]'
+        type: string
+    outputs:
+      validation_status:
+        description: passed when validation succeeds.
+        value: ${{ jobs.validate.outputs.validation_status }}
+
+jobs:
+  validate:
+    name: Validate JSON payload
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      validation_status: ${{ steps.validate.outputs.validation_status }}
+    steps:
+      - name: Validate input without executing it
+        id: validate
+        shell: bash
+        env:
+          PAYLOAD_JSON: ${{ inputs.payload_json }}
+          REQUIRED_KEYS_JSON: ${{ inputs.required_keys_json }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          def fail(message: str) -> None:
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write("validation_status=failed\\n")
+              print(f"::error::{message}")
+              raise SystemExit(1)
+
+          try:
+              payload = json.loads(os.environ["PAYLOAD_JSON"])
+          except json.JSONDecodeError as exc:
+              fail(f"payload_json is not valid JSON (line {exc.lineno}, column {exc.colno}).")
+
+          if not isinstance(payload, dict):
+              fail("payload_json must decode to a JSON object.")
+
+          try:
+              required_keys = json.loads(os.environ["REQUIRED_KEYS_JSON"])
+          except json.JSONDecodeError as exc:
+              fail(f"required_keys_json is not valid JSON (line {exc.lineno}, column {exc.colno}).")
+
+          if not isinstance(required_keys, list):
+              fail("required_keys_json must decode to a JSON array.")
+
+          if any(not isinstance(key, str) or not key for key in required_keys):
+              fail("required_keys_json must contain only non-empty strings.")
+
+          if len(required_keys) != len(set(required_keys)):
+              fail("required_keys_json must not contain duplicate keys.")
+
+          missing = sorted(set(required_keys).difference(payload.keys()))
+          if missing:
+              fail("Missing required top-level key(s): " + ", ".join(missing))
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("validation_status=passed\\n")
+
+          print("JSON object validation passed.")
+          PY
