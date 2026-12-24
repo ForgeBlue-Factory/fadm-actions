@@ -40,7 +40,7 @@ Each step contains exactly the required `step_id`, `operation`, `risk_level` fie
 - `risk_level` is one of `low`, `medium`, `high`, or `critical`.
 - `parameters`, when present, must be an object.
 
-Duplicate JSON object keys and non-standard JSON constants are rejected.
+Duplicate JSON object keys and non-standard JSON constants are rejected. The maximum JSON nesting depth is 32.
 
 The machine-readable schema is `schemas/dry-run-plan-v1.schema.json`.
 
