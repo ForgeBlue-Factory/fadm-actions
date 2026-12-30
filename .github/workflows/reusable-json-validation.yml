@@ -42,10 +42,18 @@ jobs:
               print(f"::error::{message}")
               raise SystemExit(1)
 
+          def reject_non_json_constant(_value):
+              raise ValueError("non-standard JSON constant")
+
           try:
-              payload = json.loads(os.environ["PAYLOAD_JSON"])
-          except json.JSONDecodeError as exc:
-              fail(f"payload_json is not valid JSON (line {exc.lineno}, column {exc.colno}).")
+              payload = json.loads(
+                  os.environ["PAYLOAD_JSON"],
+                  parse_constant=reject_non_json_constant,
+              )
+          except (json.JSONDecodeError, ValueError) as exc:
+              if isinstance(exc, json.JSONDecodeError):
+                  fail(f"payload_json is not valid JSON (line {exc.lineno}, column {exc.colno}).")
+              fail("payload_json contains a non-standard JSON constant.")
 
           if not isinstance(payload, dict):
               fail("payload_json must decode to a JSON object.")
