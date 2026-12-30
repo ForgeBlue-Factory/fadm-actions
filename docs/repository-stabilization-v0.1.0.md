@@ -21,7 +21,7 @@ Prepare the public reusable-workflow repository for rapid, low-cost development 
 4. Add a dependency-free Python standard-library test suite that executes the exact embedded workflow scripts, plus hosted smoke jobs that invoke both reusable workflows and assert their outputs.
 5. Run the suite only for pull requests to `main` or manual dispatch. Do not run it on every branch push.
 6. Pin the sole third-party action (`actions/checkout`) to a full commit SHA and disable credential persistence.
-7. Keep this stabilization as a Draft PR; do not merge, tag, or publish a release.
+7. At design time, keep stabilization as a Draft PR pending Owner review; after explicit Owner approval, mark it ready and merge. Do not create a release tag or publish a release.
 8. Do not change repository settings, branch protection, secrets, variables, or Actions billing configuration.
 9. Do not add privileged or operational FADM capabilities. FADM remains under its separate CONTROLLED HOLD.
 
@@ -42,7 +42,7 @@ Prepare the public reusable-workflow repository for rapid, low-cost development 
 - Tests inspect the actual embedded validator code, not a copied implementation.
 - CI is defined with least privilege and a pinned action.
 - README, security policy, contribution guidance, and changelog describe the actual repository boundary.
-- The pull request remains Draft and targets `main`.
+- The pull request targeted `main`; after the Owner's explicit approval it was marked ready and squash-merged. No release tag was created.
 - Hosted smoke jobs invoke both reusable workflows and verify their returned outputs.
 
 ## Explicit non-goals
