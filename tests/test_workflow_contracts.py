@@ -23,16 +23,15 @@ def embedded_script(path: str) -> str:
     if marker not in text:
         raise AssertionError(f"Could not locate Python heredoc in {path}")
     start = text.index(marker) + len(marker)
-    start = text.index("\\n", start) + 1
-    end = text.find("\\n          PY", start)
+    start = text.index("\n", start) + 1
+    end = text.find("\n          PY", start)
     if end < 0:
         raise AssertionError(f"Could not locate Python heredoc terminator in {path}")
     lines = text[start:end].splitlines()
-    script = "\\n".join(line[10:] if line.startswith("          ") else line for line in lines) + "\\n"
+    script = "\n".join(line[10:] if line.startswith("          ") else line for line in lines) + "\n"
     if not script.strip():
         raise AssertionError(f"Embedded Python code was empty in {path}")
     return script
-
 def run_validator(path: str, env_values: dict[str, str]) -> tuple[subprocess.CompletedProcess[str], dict[str, str]]:
     script = embedded_script(path)
     with tempfile.TemporaryDirectory() as tmp:
