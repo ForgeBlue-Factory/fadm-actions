@@ -66,7 +66,7 @@ jobs:
 
           missing = sorted(set(required_keys).difference(payload.keys()))
           if missing:
-              fail("Missing required top-level key(s): " + ", ".join(missing))
+              fail("One or more required top-level keys are missing.")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("validation_status=passed\n")
