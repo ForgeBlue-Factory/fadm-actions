@@ -1,0 +1,15 @@
+{
+  "contract_version": "1",
+  "plan_id": "smoke-test-001",
+  "mode": "dry_run",
+  "steps": [
+    {
+      "step_id": "inspect-001",
+      "operation": "repository.inspect",
+      "risk_level": "low",
+      "parameters": {
+        "target": "synthetic-example"
+      }
+    }
+  ]
+}
