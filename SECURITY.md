@@ -2,7 +2,7 @@
 
 ## Supported security boundary
 
-This repository is public. Treat every input, payload, issue, pull request, and contribution as untrusted.
+This repository is public. Treat every input, payload, issue, pull request, and contribution as untrusted. The reusable workflows are validation primitives; they are not an execution environment, approval service, or authorization boundary.
 
 ## Rules
 
@@ -16,11 +16,30 @@ This repository is public. Treat every input, payload, issue, pull request, and 
 8. Do not add deployment, repository-write, infrastructure, credential, or privileged execution capabilities without an explicit security review.
 9. Report suspected vulnerabilities privately to the repository maintainers rather than publishing exploit details in an issue.
 
-## Current workflow
+## Current reusable workflows
 
-The initial JSON validation workflow:
-- has no secret inputs;
-- grants no GitHub token permissions;
-- does not check out source code;
-- does not run commands from the payload;
-- reports validation status only.
+Both reusable workflows are invoked through `workflow_call` and currently:
+
+- declare `permissions: {}` for their jobs;
+- declare no secret inputs and do not request caller secrets;
+- do not check out caller source code or invoke third-party actions;
+- pass untrusted inputs through environment variables rather than embedding them in shell source;
+- validate data without evaluating payload content as commands or code.
+
+The JSON validation workflow checks that the input is a JSON object and that configured top-level keys exist. Its output is a validation status.
+
+The dry-run plan workflow validates the public v1 envelope, applies additional implementation-level limits documented in [Dry-Run Plan Contract v1](docs/dry-run-plan-v1.md), and returns only a status, step count, and normalized SHA-256 digest. It does not print the plan payload.
+
+These properties describe the current implementations, not a guarantee about future revisions. Review the exact pinned commit and its workflow files before adopting an update.
+
+## Consumer security requirements
+
+- Pin each cross-repository reusable workflow reference to a reviewed full 40-character commit SHA. Do not use a mutable branch or tag as the production trust anchor.
+- Do not pass credentials, private FADM records, production data, or sensitive payloads to these public workflows.
+- Treat all inputs and outputs as untrusted data. A successful result, risk label, step count, or digest is not approval, authorization, or evidence that an operation is safe.
+- Keep owner approval, policy evaluation, and any execution authorization in the private FADM Core or another separately reviewed trusted boundary.
+- Review workflow permissions and the complete diff whenever changing a pinned revision.
+
+## Reporting
+
+Report suspected vulnerabilities privately to the repository maintainers. Do not publish exploit details or sensitive FADM evidence in public issues or pull requests.
