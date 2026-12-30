@@ -46,4 +46,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Status
 
-Stabilization is under review in a Draft pull request. No stable release is published. The reusable validators are public validation primitives only; they are not an FADM runtime and do not change FADM's CONTROLLED HOLD status.
+Stabilization v0.1.0 is merged on `main` (PR #3). No stable release tag has been published. The reusable validators are public validation primitives only; they are not an FADM runtime and do not change FADM's CONTROLLED HOLD status.
