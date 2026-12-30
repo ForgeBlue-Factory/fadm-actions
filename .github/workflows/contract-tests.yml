@@ -27,3 +27,37 @@ jobs:
           persist-credentials: false
       - name: Run workflow contract tests
         run: python3 -m unittest discover -s tests -v
+
+  json-workflow-smoke:
+    name: Invoke reusable JSON workflow
+    uses: ./.github/workflows/reusable-json-validation.yml
+    with:
+      payload_json: '{"kind":"smoke-test","schema_version":"1"}'
+      required_keys_json: '["kind","schema_version"]'
+
+  dry-run-workflow-smoke:
+    name: Invoke reusable dry-run plan workflow
+    uses: ./.github/workflows/reusable-dry-run-plan.yml
+    with:
+      plan_json: '{"contract_version":"1","plan_id":"ci-smoke-001","mode":"dry_run","steps":[{"step_id":"inspect-001","operation":"repository.inspect","risk_level":"low","parameters":{"target":"synthetic"}}]}'
+
+  verify-reusable-workflow-outputs:
+    name: Verify reusable workflow outputs
+    needs:
+      - json-workflow-smoke
+      - dry-run-workflow-smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Assert returned contract values
+        env:
+          JSON_STATUS: ${{ needs.json-workflow-smoke.outputs.validation_status }}
+          PLAN_STATUS: ${{ needs.dry-run-workflow-smoke.outputs.plan_status }}
+          PLAN_SHA256: ${{ needs.dry-run-workflow-smoke.outputs.plan_sha256 }}
+          STEP_COUNT: ${{ needs.dry-run-workflow-smoke.outputs.step_count }}
+        run: |
+          test "$JSON_STATUS" = "passed"
+          test "$PLAN_STATUS" = "validated"
+          test "$STEP_COUNT" = "1"
+          [[ "$PLAN_SHA256" =~ ^[0-9a-f]{64}$ ]]
