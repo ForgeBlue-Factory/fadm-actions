@@ -19,25 +19,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def embedded_script(path: str) -> str:
     text = (ROOT / path).read_text(encoding="utf-8")
-    match = re.search(
-        r"(?m)^        run: \|\n((?:          .*\n|\n)+?)(?=        [A-Za-z_][A-Za-z0-9_-]*:|\Z)",
-        text,
-    )
-    if not match:
-        raise AssertionError(f"Could not locate embedded run script in {path}")
-    lines = []
-    for line in match.group(1).splitlines():
-        if line.startswith("          "):
-            lines.append(line[10:])
-        elif not line.strip():
-            lines.append("")
-        else:
-            break
-    script = "\n".join(lines).rstrip() + "\n"
+    marker = "python3 - <<'PY'"
+    if marker not in text:
+        raise AssertionError(f"Could not locate Python heredoc in {path}")
+    start = text.index(marker) + len(marker)
+    start = text.index("\\n", start) + 1
+    end = text.find("\\n          PY", start)
+    if end < 0:
+        raise AssertionError(f"Could not locate Python heredoc terminator in {path}")
+    lines = text[start:end].splitlines()
+    script = "\\n".join(line[10:] if line.startswith("          ") else line for line in lines) + "\\n"
     if not script.strip():
-        raise AssertionError(f"Embedded run script was empty in {path}")
+        raise AssertionError(f"Embedded Python code was empty in {path}")
     return script
-
 
 def run_validator(path: str, env_values: dict[str, str]) -> tuple[subprocess.CompletedProcess[str], dict[str, str]]:
     script = embedded_script(path)
