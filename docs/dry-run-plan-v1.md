@@ -40,9 +40,28 @@ Each step contains exactly the required `step_id`, `operation`, `risk_level` fie
 - `risk_level` is one of `low`, `medium`, `high`, or `critical`.
 - `parameters`, when present, must be an object.
 
-Duplicate JSON object keys and non-standard JSON constants are rejected. The maximum JSON nesting depth is 32.
+Additional parser and resource limits enforced by the workflow:
+
+- Duplicate JSON object keys are rejected.
+- Non-standard JSON constants such as `NaN`, `Infinity`, and `-Infinity` are rejected.
+- The maximum JSON nesting depth is 32.
+- The input must not exceed 48,000 UTF-8 bytes.
 
 The machine-readable schema is `schemas/dry-run-plan-v1.schema.json`.
+
+## Relationship between the JSON Schema and workflow validation
+
+The JSON Schema describes the portable structural envelope, including required properties, allowed properties, value types, identifier patterns, and the 1–100 step count. It is useful for editor feedback and preliminary validation, but it is not a complete substitute for running the pinned workflow.
+
+The workflow additionally enforces rules that the current schema does not fully express:
+
+- the 48,000-byte limit is measured on the UTF-8 encoded input, not as a JSON string character count;
+- the maximum nesting depth is 32;
+- `step_id` values must be unique across the steps array;
+- duplicate object keys are rejected while parsing, before a JSON data model is produced;
+- non-standard JSON constants are rejected.
+
+Therefore, a consumer that validates only against the JSON Schema may accept a document that the workflow rejects. The workflow implementation at the consumer's pinned commit is authoritative for the v1 runtime validation behavior. Keep the schema, workflow, tests, and this document synchronized when changing the contract.
 
 ## Example
 
