@@ -18,7 +18,7 @@ Prepare the public reusable-workflow repository for rapid, low-cost development 
 1. Preserve both existing v1 contracts; do not rename inputs, outputs, or semantics.
 2. Keep the public workflows generic, secret-free, non-executing, and read-only.
 3. Keep private schemas, authorization policy, approvals, and execution authority in FADM Core.
-4. Add a dependency-free Python standard-library test suite that executes the exact embedded workflow scripts.
+4. Add a dependency-free Python standard-library test suite that executes the exact embedded workflow scripts, plus hosted smoke jobs that invoke both reusable workflows and assert their outputs.
 5. Run the suite only for pull requests to `main` or manual dispatch. Do not run it on every branch push.
 6. Pin the sole third-party action (`actions/checkout`) to a full commit SHA and disable credential persistence.
 7. Keep this stabilization as a Draft PR; do not merge, tag, or publish a release.
@@ -43,6 +43,7 @@ Prepare the public reusable-workflow repository for rapid, low-cost development 
 - CI is defined with least privilege and a pinned action.
 - README, security policy, contribution guidance, and changelog describe the actual repository boundary.
 - The pull request remains Draft and targets `main`.
+- Hosted smoke jobs invoke both reusable workflows and verify their returned outputs.
 
 ## Explicit non-goals
 
