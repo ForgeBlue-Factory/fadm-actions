@@ -73,6 +73,15 @@ class JsonValidationContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(outputs.get("validation_status"), "failed")
 
+    def test_rejects_non_standard_json_constants(self):
+        for raw in ('{"value":NaN}', '{"value":Infinity}', '{"value":-Infinity}'):
+            with self.subTest(raw=raw):
+                result, outputs = run_validator(
+                    self.workflow, {"PAYLOAD_JSON": raw, "REQUIRED_KEYS_JSON": "[]"}
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(outputs.get("validation_status"), "failed")
+
     def test_rejects_non_object_root(self):
         result, outputs = run_validator(
             self.workflow, {"PAYLOAD_JSON": "[]", "REQUIRED_KEYS_JSON": "[]"}
