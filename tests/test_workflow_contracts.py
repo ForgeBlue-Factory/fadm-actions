@@ -87,6 +87,16 @@ class JsonValidationContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(outputs.get("validation_status"), "failed")
 
+    def test_does_not_echo_untrusted_missing_key_text(self):
+        injected = "::warning::untrusted-workflow-command"
+        result, outputs = run_validator(
+            self.workflow,
+            {"PAYLOAD_JSON": '{"kind":"smoke"}', "REQUIRED_KEYS_JSON": json.dumps([injected])},
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(outputs.get("validation_status"), "failed")
+        self.assertNotIn(injected, result.stdout)
+
     def test_rejects_duplicate_required_keys(self):
         result, outputs = run_validator(
             self.workflow,
