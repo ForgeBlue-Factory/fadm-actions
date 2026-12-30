@@ -22,6 +22,7 @@ Integrate the existing public v1 validators on an isolated branch, add repeatabl
    - Trigger on pull requests targeting `main` and manual dispatch only.
    - Use `ubuntu-24.04`, a five-minute timeout, `contents: read`, pinned checkout SHA, and `persist-credentials: false`.
    - Run `python3 -m unittest discover -s tests -v`.
+   - Invoke both reusable workflows from the CI workflow and assert status, step count, and digest outputs.
 
 4. **Complete repository documentation**
    - Update README with both workflows, pinned-SHA examples, status, and authority boundary.
